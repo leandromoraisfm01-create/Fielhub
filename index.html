@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="description" content="Fiel Hub - O aplicativo oficial do Corinthians com notícias, escalação, palpites e jogos do Timão">
+    <meta name="keywords" content="Corinthians, Timão, Fiel, notícias, jogos, escalação, brasileirão">
+    <meta name="author" content="Fiel Hub">
+    <meta property="og:title" content="Fiel Hub - O App do Corinthians">
+    <meta property="og:description" content="Tudo sobre o Corinthians em um só lugar! Notícias, jogos, escalação e muito mais.">
+    <meta property="og:image" content="https://via.placeholder.com/1200x630.png?text=Fiel+Hub">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#000000">
+    <title>Fiel Hub - O App Oficial do Corinthians</title>
+    <link rel="manifest" href="data:application/manifest+json,{"name":"Fiel Hub","short_name":"Fiel Hub","start_url":".","display":"standalone","background_color":"#000000","theme_color":"#d4af37"}">
+    <style>
+        /* ===== CONFIGURAÇÕES GERAIS (Identidade Visual do Timão) ===== */
+        :root {
+            --cor-principal: #000000;
+            --cor-secundaria: #ffffff;
+            --cor-destaque: #d4af37;
+            --cor-fundo: #f5f5f5;
+            --cor-card: #ffffff;
+            --cor-texto-escuro: #1a1a1a;
+            --cor-texto-claro: #757575;
+            --cor-verde-sucesso: #2ecc71;
+            --cor-vermelho-erro: #e74c3c;
+            --cor-campo: #1a6d36;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto-escuro);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background-color: var(--cor-fundo);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.15);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--cor-principal) 0%, #1a1a1a 100%);
+            color: var(--cor-secundaria);
+            padding: 18px 15px;
+            text-align: center;
+            border-bottom: 3px solid var(--cor-destaque);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+
+        header p {
+            font-size: 0.75rem;
+            color: var(--cor-destaque);
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: 80px;
+            scroll-behavior: smooth;
+        }
+
+        .ad-container {
+            background: #fff;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
+            position: relative;
+        }
+        .ad-container:active { transform: scale(0.98); }
+
+        .ad-badge {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: #222;
+            color: #fff;
+            font-size: 0.6rem;
+            padding: 4px 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+            border-bottom-right-radius: 8px;
+            z-index: 2;
+        }
+
+        .ad-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #333;
+            padding: 18px 16px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-align: center;
+            background: linear-gradient(135deg, #fff 0%, #fff6e5 100%);
+        }
+        .ad-link span { color: #e63946; }
+
+        .palpite-container {
+            background: linear-gradient(145deg, #0a0a0a, #000000);
+            color: #fff;
+            border-radius: 24px;
+            padding: 20px 16px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .palpite-titulo {
+            font-size: 1.1rem;
+            color: var(--cor-destaque);
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .proximo-jogo-info {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 12px 0;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        .placar-input-area {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .time-box {
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            width: 85px;
+        }
+        .time-box small {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: normal;
+            color: #aaa;
+        }
+        .palpite-input {
+            width: 60px;
+            height: 48px;
+            border: 2px solid var(--cor-destaque);
+            background: #111;
+            color: #fff;
+            border-radius: 16px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        .btn-palpitar {
+            width: 100%;
+            background: var(--cor-destaque);
+            border: none;
+            color: #000;
+            padding: 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-palpitar:active { background: #bfa032; transform: scale(0.97); }
+        .palpite-sucesso {
+            display: none;
+            text-align: center;
+            color: var(--cor-verde-sucesso);
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-top: 12px;
+            padding: 8px;
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 30px;
+        }
+
+        .escalacao-container {
+            background: linear-gradient(135deg, #0a3d1f, #0a2e18);
+            border-radius: 24px;
+            padding: 20px 16px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            border: 2px solid var(--cor-destaque);
+            position: relative;
+            overflow: hidden;
+        }
+        .escalacao-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px);
+            pointer-events: none;
+        }
+        .escalacao-titulo {
+            font-size: 1.1rem;
+            color: var(--cor-destaque);
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+        .formacao-badge {
+            background: var(--cor-destaque);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .campo-container {
+            position: relative;
+            min-height: 580px;
+            background: linear-gradient(180deg, #1a6d36 0%, #0e4a24 100%);
+            border-radius: 16px;
+            padding: 20px 10px;
+            margin-top: 10px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .linha-campo {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        .linha-titulo {
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .jogadores-linha {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .jogador-campo-card {
+            background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+            border-radius: 12px;
+            padding: 8px 6px;
+            text-align: center;
+            min-width: 75px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+        }
+        .jogador-campo-card.selected {
+            border-color: var(--cor-destaque);
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+        .jogador-campo-card:active { transform: scale(0.95); }
+        .jogador-foto {
+            width: 45px;
+            height: 45px;
+            margin: 0 auto 5px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            border: 2px solid var(--cor-destaque);
+        }
+        .jogador-campo-numero {
+            font-size: 0.6rem;
+            color: var(--cor-destaque);
+            font-weight: bold;
+        }
+        .jogador-campo-nome {
+            font-size: 0.68rem;
+            color: white;
+            font-weight: 600;
+            margin: 4px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-limpar-escalacao {
+            width: 100%;
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--cor-destaque);
+            color: var(--cor-destaque);
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s;
+        }
+        .btn-limpar-escalacao:active {
+            background: rgba(212, 175, 55, 0.4);
+            transform: scale(0.97);
+        }
+
+        .secao-titulo {
+            font-size: 1.2rem;
+            margin-top: 20px;
+            margin-bottom: 16px;
+            border-left: 5px solid var(--cor-principal);
+            padding-left: 12px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .badge-fonte {
+            font-size: 0.65rem;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-weight: bold;
+        }
+        .badge-meutimao { background: #e63946; color: white; }
+
+        .noticia-card {
+            background: var(--cor-card);
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: all 0.2s;
+            border: 1px solid #eee;
+        }
+        .noticia-card:active { background-color: #fafafa; transform: scale(0.99); }
+        .noticia-tag { font-size: 0.7rem; font-weight: bold; margin-bottom: 8px; display: inline-block; }
+        .tag-mt { color: #e63946; }
+        .noticia-titulo { font-size: 1rem; font-weight: 600; line-height: 1.35; margin-bottom: 10px; }
+        .noticia-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--cor-texto-claro);
+            border-top: 1px solid #f0f0f0;
+            padding-top: 8px;
+        }
+        .loading-text, .error-text {
+            text-align: center;
+            padding: 30px;
+            font-size: 0.85rem;
+            background: #f8f8f8;
+            border-radius: 20px;
+            margin: 10px 0;
+        }
+        .error-text { color: var(--cor-vermelho-erro); background: #ffeaea; }
+        .skeleton-loader {
+            background: #e0e0e0;
+            border-radius: 12px;
+            height: 85px;
+            margin-bottom: 12px;
+            animation: pulse 1.2s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+        .iframe-wrapper {
+            width: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            background: white;
+            margin: 10px 0;
+        }
+        .scorebat-container {
+            width: 100%;
+            height: 520px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .scorebat-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .creditos-container {
+            margin-top: 30px;
+            padding: 16px;
+            background: #e9e9e9;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #555;
+        }
+        .creditos-container a {
+            color: #e63946;
+            text-decoration: none;
+        }
+
+        nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: var(--cor-principal);
+            display: flex;
+            justify-content: space-around;
+            border-top: 3px solid var(--cor-destaque);
+            z-index: 100;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            padding: 12px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            transition: all 0.2s;
+        }
+        .nav-btn.active { color: var(--cor-secundaria); border-top: 3px solid var(--cor-destaque); margin-top: -3px; background: rgba(255,255,255,0.05);}
+        .nav-icon { font-size: 1.4rem; margin-bottom: 4px; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 350px;
+            width: 100%;
+            border: 2px solid var(--cor-destaque);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content h3 {
+            color: var(--cor-destaque);
+            margin-bottom: 15px;
+        }
+        .modal-jogador {
+            background: #0d0d0d;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            border: 1px solid rgba(212,175,55,0.3);
+        }
+        .modal-jogador:active { transform: scale(0.98); background: #1a1a1a; }
+        .modal-jogador-foto {
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+        .modal-jogador-info {
+            flex: 1;
+        }
+        .modal-jogador-numero {
+            font-size: 0.7rem;
+            color: var(--cor-destaque);
+        }
+        .modal-jogador-nome {
+            font-size: 0.85rem;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-fechar {
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .content-area {
+                padding: 12px;
+                padding-bottom: 80px;
+            }
+            .jogador-campo-card {
+                min-width: 65px;
+            }
+            .jogador-campo-nome {
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <header>
+        <h1>⚫ FIEL HUB ⚪</h1>
+        <p>S.C. Corinthians Paulista • O App da Fiel</p>
+    </header>
+
+    <div class="content-area">
+        <div id="noticias" class="tab-content active">
+            <div class="ad-container" style="position: relative;">
+                <span class="ad-badge">💎 Parceiro Oficial</span>
+                <a href="https://s.shopee.com.br/qgUUhLL4X?utm_source=fielhub&utm_medium=app" target="_blank" rel="noopener noreferrer" class="ad-link">
+                    🏆🏠 Nova Camisa do Timão? 👉 <span>COMPRE NA SHOPEE E GANHE FRETE GRÁTIS!</span> 🔥
+                </a>
+            </div>
+
+            <div class="palpite-container" id="palpiteBox">
+                <div class="palpite-titulo">🔮 PALPITÔMETRO DA FIEL</div>
+                <div id="proximoJogoInfo" class="proximo-jogo-info">Carregando próximo jogo...</div>
+                <div class="placar-input-area">
+                    <div class="time-box">CORINTHIANS <small>👑</small></div>
+                    <input type="number" class="palpite-input" id="golsTimao" min="0" value="0">
+                    <span style="font-weight: bold; font-size: 1.2rem;">X</span>
+                    <input type="number" class="palpite-input" id="golsRival" min="0" value="0">
+                    <div class="time-box" id="rivalNome" style="color:#ddd;">ADVERSÁRIO</div>
+                </div>
+                <button class="btn-palpitar" onclick="registrarPalpite()">📣 Registrar meu palpite</button>
+                <div class="palpite-sucesso" id="msgPalpite"></div>
+            </div>
+
+            <div class="escalacao-container">
+                <div class="escalacao-titulo">
+                    <span>⚡ ESCALAÇÃO DO TIMÃO 2025</span>
+                    <span class="formacao-badge" id="formacaoDisplay">4-3-3</span>
+                </div>
+                <div class="campo-container" id="campoEscalacao"></div>
+                <button class="btn-limpar-escalacao" onclick="resetarEscalacaoPadrao()">🔄 Resetar Escalação Padrão</button>
+            </div>
+
+            <div class="secao-titulo"><span>🔥 PLANTÃO MEU TIMÃO</span><span class="badge-fonte badge-meutimao">Meu Timão</span></div>
+            <div id="feedMeuTimao"><div class="loading-text">Carregando notícias...</div></div>
+
+            <div class="creditos-container">
+                <strong>📱 Fiel Hub - O App do Corinthians</strong><br>
+                🗞️ Notícias: <a href="https://www.meutimao.com.br" target="_blank" rel="noopener noreferrer">Meu Timão</a><br>
+                ⚽ Dados atualizados da temporada 2025<br>
+                💡 Toque nos jogadores para montar sua escalação ideal!
+            </div>
+        </div>
+
+        <div id="jogos" class="tab-content">
+            <h2 class="secao-titulo">📅 Agenda & Classificação do Timão</h2>
+            <div class="iframe-wrapper">
+                <div class="scorebat-container" id="scorebatJogos">
+                    <div class="loading-text">🔁 Toque na aba para carregar jogos...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tabela" class="tab-content">
+            <h2 class="secao-titulo">🏆 TABELA DO BRASILEIRÃO SÉRIE A</h2>
+            <div class="iframe-wrapper">
+                <div class="scorebat-container" id="scorebatTabela">
+                    <div class="loading-text">📊 Toque na aba para carregar tabela...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <button class="nav-btn active" data-aba="noticias"><span class="nav-icon">📰</span><span>Notícias</span></button>
+        <button class="nav-btn" data-aba="jogos"><span class="nav-icon">⚽</span><span>Jogos</span></button>
+        <button class="nav-btn" data-aba="tabela"><span class="nav-icon">📊</span><span>Tabela</span></button>
+    </nav>
+</div>
+
+<script>
+    // ======================== GERENCIAMENTO DE ABAS ========================
+    function mudarAba(idAba, btnAtivo) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.getElementById(idAba).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        btnAtivo.classList.add('active');
+        document.querySelector('.content-area').scrollTop = 0;
+        if (idAba === 'jogos') carregarScorebat('jogos');
+        if (idAba === 'tabela') carregarScorebat('tabela');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const abaId = btn.getAttribute('data-aba');
+            mudarAba(abaId, btn);
+        });
+    });
+
+    function carregarScorebat(tipo) {
+        const containerJogos = document.getElementById('scorebatJogos');
+        const containerTabela = document.getElementById('scorebatTabela');
+        if (tipo === 'jogos' && containerJogos && !containerJogos.querySelector('iframe')) {
+            containerJogos.innerHTML = `<iframe src="https://www.scorebat.com/corinthians-standings-and-fixtures/" title="ScoreBat Jogos Corinthians" loading="lazy"></iframe>`;
+        }
+        if (tipo === 'tabela' && containerTabela && !containerTabela.querySelector('iframe')) {
+            containerTabela.innerHTML = `<iframe src="https://www.scorebat.com/brazil-serie-a-standings-stats-and-games/" title="ScoreBat Brasileirão" loading="lazy"></iframe>`;
+        }
+    }
+
+    // ======================== JOGADORES ATUALIZADOS CORINTHIANS 2025 ========================
+    const jogadoresTime = {
+        "goleiros": [
+            { numero: "1", nome: "Hugo Souza", posicao: "GOL", foto: "🧤", destaque: "⭐" },
+            { numero: "32", nome: "Matheus Donelli", posicao: "GOL", foto: "🧤", destaque: "" },
+            { numero: "12", nome: "Felipe Longo", posicao: "GOL", foto: "🧤", destaque: "" },
+            { numero: "50", nome: "Cadu", posicao: "GOL", foto: "🧤", destaque: "" }
+        ],
+        "laterais": [
+            { numero: "2", nome: "Matheuzinho", posicao: "LD", foto: "⚡", destaque: "⭐" },
+            { numero: "23", nome: "Fagner", posicao: "LD", foto: "⚡", destaque: "" },
+            { numero: "6", nome: "Matheus Bidu", posicao: "LE", foto: "⚡", destaque: "⭐" },
+            { numero: "21", nome: "Fabrizio Angileri", posicao: "LE", foto: "⚡", destaque: "" }
+        ],
+        "zagueiros": [
+            { numero: "3", nome: "Gustavo Henrique", posicao: "ZAG", foto: "🛡️", destaque: "⭐" },
+            { numero: "4", nome: "André Ramalho", posicao: "ZAG", foto: "🛡️", destaque: "⭐" },
+            { numero: "13", nome: "Félix Torres", posicao: "ZAG", foto: "🛡️", destaque: "" },
+            { numero: "14", nome: "Cacá", posicao: "ZAG", foto: "🛡️", destaque: "" }
+        ],
+        "meias": [
+            { numero: "5", nome: "Raniele", posicao: "VOL", foto: "🎯", destaque: "" },
+            { numero: "7", nome: "Maycon", posicao: "VOL", foto: "🎯", destaque: "" },
+            { numero: "8", nome: "Charles", posicao: "VOL", foto: "🎯", destaque: "" },
+            { numero: "10", nome: "Rodrigo Garro", posicao: "MEI", foto: "✨", destaque: "⭐" },
+            { numero: "11", nome: "Breno Bidon", posicao: "MEI", foto: "✨", destaque: "⭐" },
+            { numero: "20", nome: "Ryan", posicao: "MEI", foto: "✨", destaque: "⭐" },
+            { numero: "22", nome: "José Martínez", posicao: "VOL", foto: "🎯", destaque: "" }
+        ],
+        "atacantes": [
+            { numero: "9", nome: "Yuri Alberto", posicao: "ATA", foto: "⚽", destaque: "⭐" },
+            { numero: "17", nome: "Gui Negão", posicao: "ATA", foto: "⚽", destaque: "⭐" },
+            { numero: "18", nome: "Romero", posicao: "ATA", foto: "⚽", destaque: "" },
+            { numero: "19", nome: "Kayke", posicao: "ATA", foto: "⚽", destaque: "" },
+            { numero: "77", nome: "Memphis Depay", posicao: "ATA", foto: "🇳🇱", destaque: "⭐" }
+        ]
+    };
+
+    let escalacaoAtual = {
+        "goleiro": { numero: "1", nome: "Hugo Souza", posicao: "GOL", foto: "🧤", destaque: "⭐" },
+        "laterais": [
+            { numero: "2", nome: "Matheuzinho", posicao: "LD", foto: "⚡", destaque: "⭐" },
+            { numero: "6", nome: "Matheus Bidu", posicao: "LE", foto: "⚡", destaque: "⭐" }
+        ],
+        "zagueiros": [
+            { numero: "3", nome: "Gustavo Henrique", posicao: "ZAG", foto: "🛡️", destaque: "⭐" },
+            { numero: "4", nome: "André Ramalho", posicao: "ZAG", foto: "🛡️", destaque: "⭐" }
+        ],
+        "meias": [
+            { numero: "5", nome: "Raniele", posicao: "VOL", foto: "🎯", destaque: "" },
+            { numero: "10", nome: "Rodrigo Garro", posicao: "MEI", foto: "✨", destaque: "⭐" },
+            { numero: "20", nome: "Ryan", posicao: "MEI", foto: "✨", destaque: "⭐" }
+        ],
+        "atacantes": [
+            { numero: "9", nome: "Yuri Alberto", posicao: "ATA", foto: "⚽", destaque: "⭐" },
+            { numero: "17", nome: "Gui Negão", posicao: "ATA", foto: "⚽", destaque: "⭐" },
+            { numero: "77", nome: "Memphis Depay", posicao: "ATA", foto: "🇳🇱", destaque: "⭐" }
+        ]
+    };
+
+    function getFotoJogador(jogador) {
+        return jogador.foto || "👤";
+    }
+
+    function renderizarCampo() {
+        const container = document.getElementById('campoEscalacao');
+        if (!container) return;
+
+        const formacao = `${escalacaoAtual.zagueiros.length}-${escalacaoAtual.meias.length}-${escalacaoAtual.atacantes.length}`;
+        document.getElementById('formacaoDisplay').innerText = formacao;
+
+        container.innerHTML = `
+            <div class="linha-campo">
+                <div class="linha-titulo">GOLEIRO</div>
+                <div class="jogadores-linha">
+                    ${criarCardJogador(escalacaoAtual.goleiro, 'goleiro')}
+                </div>
+            </div>
+            <div class="linha-campo">
+                <div class="linha-titulo">ZAGUEIROS</div>
+                <div class="jogadores-linha">
+                    ${escalacaoAtual.zagueiros.map(j => criarCardJogador(j, 'zagueiros')).join('')}
+                    <div class="jogador-campo-card" onclick="abrirSelecao('zagueiros')" style="background: rgba(212,175,55,0.2); border: 2px dashed var(--cor-destaque);">
+                        <div class="jogador-foto" style="font-size: 1rem;">➕</div>
+                        <div class="jogador-campo-nome">Substituir</div>
+                    </div>
+                </div>
+            </div>
+            <div class="linha-campo">
+                <div class="linha-titulo">LATERAIS</div>
+                <div class="jogadores-linha">
+                    ${escalacaoAtual.laterais.map(j => criarCardJogador(j, 'laterais')).join('')}
+                    <div class="jogador-campo-card" onclick="abrirSelecao('laterais')" style="background: rgba(212,175,55,0.2); border: 2px dashed var(--cor-destaque);">
+                        <div class="jogador-foto" style="font-size: 1rem;">➕</div>
+                        <div class="jogador-campo-nome">Substituir</div>
+                    </div>
+                </div>
+            </div>
+            <div class="linha-campo">
+                <div class="linha-titulo">MEIO-CAMPISTAS</div>
+                <div class="jogadores-linha">
+                    ${escalacaoAtual.meias.map(j => criarCardJogador(j, 'meias')).join('')}
+                    <div class="jogador-campo-card" onclick="abrirSelecao('meias')" style="background: rgba(212,175,55,0.2); border: 2px dashed var(--cor-destaque);">
+                        <div class="jogador-foto" style="font-size: 1rem;">➕</div>
+                        <div class="jogador-campo-nome">Substituir</div>
+                    </div>
+                </div>
+            </div>
+            <div class="linha-campo">
+                <div class="linha-titulo">ATACANTES</div>
+                <div class="jogadores-linha">
+                    ${escalacaoAtual.atacantes.map(j => criarCardJogador(j, 'atacantes')).join('')}
+                    <div class="jogador-campo-card" onclick="abrirSelecao('atacantes')" style="background: rgba(212,175,55,0.2); border: 2px dashed var(--cor-destaque);">
+                        <div class="jogador-foto" style="font-size: 1rem;">➕</div>
+                        <div class="jogador-campo-nome">Substituir</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function criarCardJogador(jogador, posicaoKey) {
+        const estrela = jogador.destaque === "⭐" ? "⭐" : "";
+        return `
+            <div class="jogador-campo-card" onclick="selecionarJogadorParaSubstituir('${posicaoKey}', ${JSON.stringify(jogador).replace(/"/g, '&quot;')})">
+                <div class="jogador-foto">${getFotoJogador(jogador)}</div>
+                <div class="jogador-campo-numero">#${jogador.numero} ${estrela}</div>
+                <div class="jogador-campo-nome">${jogador.nome}</div>
+            </div>
+        `;
+    }
+
+    let posicaoSelecionadaParaTroca = null;
+    let jogadorSelecionadoParaTroca = null;
+
+    function selecionarJogadorParaSubstituir(posicao, jogador) {
+        posicaoSelecionadaParaTroca = posicao;
+        jogadorSelecionadoParaTroca = jogador;
+        abrirSelecao(posicao);
+    }
+
+    function abrirSelecao(posicao) {
+        let titulo = '';
+        let opcoes = [];
+        
+        switch(posicao) {
+            case 'goleiro':
+                titulo = 'Goleiro';
+                opcoes = jogadoresTime.goleiros;
+                break;
+            case 'zagueiros':
+                titulo = 'Zagueiros';
+                opcoes = jogadoresTime.zagueiros;
+                break;
+            case 'laterais':
+                titulo = 'Laterais';
+                opcoes = jogadoresTime.laterais;
+                break;
+            case 'meias':
+                titulo = 'Meio-Campistas';
+                opcoes = jogadoresTime.meias;
+                break;
+            case 'atacantes':
+                titulo = 'Atacantes';
+                opcoes = jogadoresTime.atacantes;
+                break;
+        }
+        
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <h3>Escolha o ${titulo}</h3>
+                <div class="modal-jogadores-list">
+                    ${opcoes.map(jogador => `
+                        <div class="modal-jogador" onclick="substituirJogador('${posicao}', ${JSON.stringify(jogador).replace(/"/g, '&quot;')})">
+                            <div class="modal-jogador-foto">${getFotoJogador(jogador)}</div>
+                            <div class="modal-jogador-info">
+                                <div class="modal-jogador-numero">#${jogador.numero} ${jogador.destaque || ''}</div>
+                                <div class="modal-jogador-nome">${jogador.nome}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <button class="btn-fechar" onclick="fecharModal()">Cancelar</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    
+    function fecharModal() {
+        const modal = document.querySelector('.modal');
+        if (modal) modal.remove();
+        posicaoSelecionadaParaTroca = null;
+        jogadorSelecionadoParaTroca = null;
+    }
+    
+    function substituirJogador(posicao, novoJogador) {
+        if (posicao === 'goleiro') {
+            escalacaoAtual.goleiro = novoJogador;
+        } else if (posicao === 'zagueiros') {
+            if (jogadorSelecionadoParaTroca) {
+                const index = escalacaoAtual.zagueiros.findIndex(j => j.nome === jogadorSelecionadoParaTroca.nome);
+                if (index !== -1) escalacaoAtual.zagueiros[index] = novoJogador;
+            } else if (escalacaoAtual.zagueiros.length < 3) {
+                escalacaoAtual.zagueiros.push(novoJogador);
+            } else {
+                alert('⚠️ Máximo de 3 zagueiros!');
+                fecharModal();
+                return;
+            }
+        } else if (posicao === 'laterais') {
+            if (jogadorSelecionadoParaTroca) {
+                const index = escalacaoAtual.laterais.findIndex(j => j.nome === jogadorSelecionadoParaTroca.nome);
+                if (index !== -1) escalacaoAtual.laterais[index] = novoJogador;
+            } else if (escalacaoAtual.laterais.length < 2) {
+                escalacaoAtual.laterais.push(novoJogador);
+            } else {
+                alert('⚠️ Máximo de 2 laterais!');
+                fecharModal();
+                return;
+            }
+        } else if (posicao === 'meias') {
+            if (jogadorSelecionadoParaTroca) {
+                const index = escalacaoAtual.meias.findIndex(j => j.nome === jogadorSelecionadoParaTroca.nome);
+                if (index !== -1) escalacaoAtual.meias[index] = novoJogador;
+            } else if (escalacaoAtual.meias.length < 4) {
+                escalacaoAtual.meias.push(novoJogador);
+            } else {
+                alert('⚠️ Máximo de 4 meio-campistas!');
+                fecharModal();
+                return;
+            }
+        } else if (posicao === 'atacantes') {
+            if (jogadorSelecionadoParaTroca) {
+                const index = escalacaoAtual.atacantes.findIndex(j => j.nome === jogadorSelecionadoParaTroca.nome);
+                if (index !== -1) escalacaoAtual.atacantes[index] = novoJogador;
+            } else if (escalacaoAtual.atacantes.length < 3) {
+                escalacaoAtual.atacantes.push(novoJogador);
+            } else {
+                alert('⚠️ Máximo de 3 atacantes!');
+                fecharModal();
+                return;
+            }
+        }
+        
+        localStorage.setItem('escalacaoFiel', JSON.stringify(escalacaoAtual));
+        fecharModal();
+        renderizarCampo();
+    }
+    
+    function resetarEscalacaoPadrao() {
+        escalacaoAtual = {
+            "goleiro": { numero: "1", nome: "Hugo Souza", posicao: "GOL", foto: "🧤", destaque: "⭐" },
+            "laterais": [
+                { numero: "2", nome: "Matheuzinho", posicao: "LD", foto: "⚡", destaque: "⭐" },
+                { numero: "6", nome: "Matheus Bidu", posicao: "LE", foto: "⚡", destaque: "⭐" }
+            ],
+            "zagueiros": [
+                { numero: "3", nome: "Gustavo Henrique", posicao: "ZAG", foto: "🛡️", destaque: "⭐" },
+                { numero: "4", nome: "André Ramalho", posicao: "ZAG", foto: "🛡️", destaque: "⭐" }
+            ],
+            "meias": [
+                { numero: "5", nome: "Raniele", posicao: "VOL", foto: "🎯", destaque: "" },
+                { numero: "10", nome: "Rodrigo Garro", posicao: "MEI", foto: "✨", destaque: "⭐" },
+                { numero: "20", nome: "Ryan", posicao: "MEI", foto: "✨", destaque: "⭐" }
+            ],
+            "atacantes": [
+                { numero: "9", nome: "Yuri Alberto", posicao: "ATA", foto: "⚽", destaque: "⭐" },
+                { numero: "17", nome: "Gui Negão", posicao: "ATA", foto: "⚽", destaque: "⭐" },
+                { numero: "77", nome: "Memphis Depay", posicao: "ATA", foto: "🇳🇱", destaque: "⭐" }
+            ]
+        };
+        localStorage.setItem('escalacaoFiel', JSON.stringify(escalacaoAtual));
+        renderizarCampo();
+    }
+
+    // ======================== NOTÍCIAS MEU TIMÃO ========================
+    async function buscarNoticiasMeuTimao() {
+        const container = document.getElementById('feedMeuTimao');
+        if (!container) return;
+        container.innerHTML = '<div class="skeleton-loader"></div><div class="skeleton-loader"></div>';
+        const feedUrl = 'https://www.meutimao.com.br/rss';
+        const urlApi = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+        try {
+            const resposta = await fetch(urlApi);
+            const dados = await resposta.json();
+            if (dados.status === 'ok' && dados.items?.length) {
+                container.innerHTML = '';
+                dados.items.slice(0, 6).forEach(item => {
+                    const card = document.createElement('a');
+                    card.href = item.link;
+                    card.target = '_blank';
+                    card.rel = 'noopener noreferrer';
+                    card.className = 'noticia-card';
+                    let titulo = item.title || 'Sem título';
+                    titulo = titulo.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+                    card.innerHTML = `
+                        <span class="noticia-tag tag-mt">🔥 MEU TIMÃO</span>
+                        <div class="noticia-titulo">${titulo}</div>
+                        <div class="noticia-meta"><span>📌 Meu Timão</span><span>🔗 Ler matéria →</span></div>
+                    `;
+                    container.appendChild(card);
+                });
+            } else throw new Error('Feed vazio');
+        } catch {
+            container.innerHTML = `<div class="error-text">⚠️ Erro ao carregar notícias. Clique para tentar novamente.</div>`;
+            container.querySelector('.error-text')?.addEventListener('click', () => buscarNoticiasMeuTimao());
+        }
+    }
+
+    // ======================== PALPITÔMETRO ========================
+    function buscarProximoJogoCorinthians() {
+        const infoDiv = document.getElementById('proximoJogoInfo');
+        const rivalSpan = document.getElementById('rivalNome');
+        if (!infoDiv) return;
+        infoDiv.innerHTML = '⏳ Buscando próximo compromisso do Timão...';
+        
+        const dataAtual = new Date();
+        const proximaSexta = new Date();
+        proximaSexta.setDate(dataAtual.getDate() + ((5 - dataAtual.getDay() + 7) % 7 || 7));
+        
+        const jogos = [
+            { adversario: "Palmeiras", estadio: "Neo Química Arena", data: proximaSexta.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short' }) + " - 16:00" },
+            { adversario: "São Paulo", estadio: "Morumbi", data: new Date(proximaSexta.getTime() + 86400000 * 7).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'short' }) + " - 18:30" }
+        ];
+        const jogo = jogos[0];
+        infoDiv.innerHTML = `🆚 ${jogo.adversario} • ${jogo.data} • 🏟️ ${jogo.estadio}`;
+        if(rivalSpan) rivalSpan.innerText = jogo.adversario;
+    }
+
+    function registrarPalpite() {
+        const golsC = document.getElementById('golsTimao').value;
+        const golsR = document.getElementById('golsRival').value;
+        const rival = document.getElementById('rivalNome')?.innerText || "Adversário";
+        const msgDiv = document.getElementById('msgPalpite');
+        msgDiv.innerHTML = `✅ Palpite registrado: Corinthians ${golsC} x ${golsR} ${rival}! VAI, CORINTHIANS!`;
+        msgDiv.style.display = 'block';
+        setTimeout(() => msgDiv.style.display = 'none', 4000);
+        localStorage.setItem('ultimoPalpite', JSON.stringify({ golsC, golsR, rival, data: new Date() }));
+    }
+
+    // ======================== INICIALIZAÇÃO ========================
+    async function inicializarApp() {
+        await buscarNoticiasMeuTimao();
+        buscarProximoJogoCorinthians();
+        
+        const escalacaoSalva = localStorage.getItem('escalacaoFiel');
+        if (escalacaoSalva) {
+            try { escalacaoAtual = JSON.parse(escalacaoSalva); } catch(e) {}
+        }
+        renderizarCampo();
+        
+        const salvo = localStorage.getItem('ultimoPalpite');
+        if (salvo) {
+            try { const { golsC, golsR } = JSON.parse(salvo); 
+                document.getElementById('golsTimao').value = golsC; 
+                document.getElementById('golsRival').value = golsR; 
+            } catch(e) {}
+        }
+    }
+    
+    window.onload = inicializarApp;
+</script>
+</body>
+</html>
